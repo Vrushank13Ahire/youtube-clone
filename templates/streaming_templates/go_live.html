@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youtube Streaming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/streaming.css' %}">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 28 20" width="28" height="20">
+                <rect width="28" height="20" rx="6" fill="#FF0000" />
+                <path d="M11.5 6.2l7 3.8-7 3.8V6.2z" fill="#fff" />
+            </svg>
+            <span class="brand-name">Studio</span>
+        </div>
+
+        <ol class="steps">
+            <li class="step is-active"><span class="step-index">1</span><span class="step-name">Stream details</span>
+            </li>
+            <li class="step"><span class="step-index">2</span><span class="step-name">Check settings</span></li>
+            <li class="step"><span class="step-index">3</span><span class="step-name">Go live</span></li>
+        </ol>
+    </header>
+
+    <div class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+            <span class="hero-eyebrow">Live streaming</span>
+            <h1>Set the stage for your stream</h1>
+            <p>Add a title, description and thumbnail — viewers will see this the moment you go live.</p>
+        </div>
+    </div>
+
+    <main class="stream-form">
+
+        <form action="{% url 'LiveStreams:go_live' %}" method="POST" enctype="multipart/form-data" id="goLiveForm">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="form-column">
+
+                    <div class="form-card">
+                        <div class="card-heading">
+                            <h2>Stream details</h2>
+                            <p>This is how your stream will be discovered.</p>
+                        </div>
+
+                        <div class="input-div">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18">
+                                    <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <div class="input-body">
+                                <label for="id_title">Title</label>
+                                <input type="text" id="id_title" name="title"
+                                    placeholder="Add a title that describes your stream" maxlength="100" required />
+                            </div>
+                            <span class="input-hint"><span id="titleCount">0</span>/100</span>
+                        </div>
+
+                        <div class="input-div">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18">
+                                    <path d="M4 5h16M4 10h16M4 15h11M4 20h7" stroke="currentColor" stroke-width="1.7"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <div class="input-body">
+                                <label for="id_description">Description</label>
+                                <input type="text" id="id_description" name="description"
+                                    placeholder="Tell viewers about your stream" />
+                            </div>
+                        </div>
+
+                        <div class="input-div">
+                            <span class="input-icon">
+                                <svg viewBox="0 0 24 24" width="18" height="18">
+                                    <path d="M4 7l8-4 8 4-8 4-8-4z" stroke="currentColor" stroke-width="1.6"
+                                        stroke-linejoin="round" fill="none" />
+                                    <path d="M4 7v10l8 4 8-4V7" stroke="currentColor" stroke-width="1.6"
+                                        stroke-linejoin="round" fill="none" />
+                                </svg>
+                            </span>
+                            <div class="input-body">
+                                <label for="id_category">Category</label>
+                                <input type="text" id="id_category" name="category"
+                                    placeholder="e.g. Gaming, Music, Talk show" autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="chip-row" id="categoryChips">
+                            <button type="button" class="chip" data-value="Gaming">🎮 Gaming</button>
+                            <button type="button" class="chip" data-value="Music">🎵 Music</button>
+                            <button type="button" class="chip" data-value="Talk show">🎙️ Talk show</button>
+                            <button type="button" class="chip" data-value="Sports">🏆 Sports</button>
+                            <button type="button" class="chip" data-value="News">📰 News</button>
+                            <button type="button" class="chip" data-value="Education">🎓 Education</button>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="card-heading">
+                            <h2>Thumbnail</h2>
+                            <p>A custom thumbnail stands out and draws viewers in.</p>
+                        </div>
+
+                        <label class="dropzone" id="dropzone" for="id_thumbnail">
+                            <img id="thumbnailPreview" class="thumbnail-preview" alt="" hidden />
+                            <div class="dropzone-empty" id="dropzoneEmpty">
+                                <span class="dropzone-icon">
+                                    <svg viewBox="0 0 24 24" width="26" height="26">
+                                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor"
+                                            stroke-width="1.5" fill="none" />
+                                        <circle cx="8.5" cy="10" r="1.5" fill="currentColor" />
+                                        <path d="M21 16l-5.5-5.5L9 17" stroke="currentColor" stroke-width="1.5"
+                                            fill="none" stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                                <p><strong>Upload thumbnail</strong></p>
+                                <p class="dropzone-hint">Drag an image here, or click to browse · 1280×720 recommended
+                                </p>
+                            </div>
+                        </label>
+
+                        <input type="file" id="id_thumbnail" name="thumbnail" accept="image/*" class="file-input" />
+                        <button type="button" class="text-btn" id="removeThumbnail" hidden>Remove thumbnail</button>
+                    </div>
+
+                </div>
+
+                <div class="form-column preview-column">
+                    <div class="preview-sticky">
+                        <span class="preview-label">Live preview</span>
+
+                        <div class="preview-card">
+                            <div class="preview-thumb">
+                                <img id="previewImg" alt="" hidden />
+                                <div class="preview-thumb-empty" id="previewThumbEmpty">
+                                    <svg viewBox="0 0 24 24" width="30" height="30">
+                                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor"
+                                            stroke-width="1.4" fill="none" />
+                                        <circle cx="8.5" cy="10" r="1.4" fill="currentColor" />
+                                        <path d="M21 16l-5.5-5.5L9 17" stroke="currentColor" stroke-width="1.4"
+                                            fill="none" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <span class="preview-live-badge"><span class="live-dot"></span>LIVE</span>
+                                <span class="preview-duration">00:00</span>
+                            </div>
+
+                            <div class="preview-meta">
+                                <div class="preview-avatar">S</div>
+                                <div class="preview-text">
+                                    <p class="preview-title" id="previewTitle">Your stream title will appear here</p>
+                                    <p class="preview-channel">Your channel <span class="dot-sep">•</span> <span
+                                            id="previewViewers">0</span> watching</p>
+                                    <span class="preview-category-badge" id="previewCategory" hidden></span>
+                                </div>
+                            </div>
+
+                            <p class="preview-description" id="previewDescription">Your description will show up here so
+                                viewers know what to expect.</p>
+                        </div>
+
+                        <p class="preview-note">This is a preview only — viewers will see the real stream once you go
+                            live.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <span class="form-actions-note" id="formNote"></span>
+                <button type="submit" class="go-live-btn">
+                    <span class="go-live-dot"></span>
+                    Go live
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+
+    <script src="{% static 'js/streaming-ui.js' %}"></script>
+</body>
+
+</html>

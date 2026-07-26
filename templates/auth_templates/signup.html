@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Clone - Sign Up</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <div class="auth-signup-container">
+        <div class="auth-card">
+            <div class="logo">
+                <span class="play-icon">▶</span>
+                <h1>YouTube</h1>
+            </div>
+
+            <h2>Create Account</h2>
+            <p class="subtitle">Join the YouTube community</p>
+
+            <form action="{% url 'sign_up' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="row">
+                    <div class="input-group">
+                        <input type="text" placeholder="First Name" required name="first_name">
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" placeholder="Last Name" required name="last_name">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" placeholder="Email Address" required name="email">
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <input type="password" placeholder="Password" required name="password">
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" placeholder="Confirm Password" required name="confirm_password">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <input type="text" placeholder="Mobile" required name="mobile">
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" placeholder="Country" required name="country">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="date" required name="date_of_birth">
+                </div>
+
+                <div class="input-group">
+                    <input type="file" name="profile_pic">
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <a href="{% url 'sign_in_route' %}" class="switch-link">
+                Already have an account? Sign In
+            </a>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Welcome to Youtube Premium {% endblock %}
+{% block sidebar %}
+{% endblock %}
+{% block search %}
+{% endblock %}
+{% block createbtn %}
+{% endblock %}
+{% block content %}
+<main>
+    <section class="confirm-hero">
+        <div class="wrap">
+            <div class="confirm-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+            <h1>You're all set</h1>
+            <p>Your free trial has started. Enjoy ad-free videos, offline downloads, and background play across
+                every
+                device.</p>
+
+            <div class="confirm-card" id="orderSummary">
+                <!-- populated by script.js -->
+                <div class="row">
+                    <span class="muted">Plan</span>
+                    <span id="summaryPlanName">{{ plan.name }}</span>
+                </div>
+                <div class="row">
+                    <span class="muted">Price</span>
+                    <span id="summaryPrice">₹ {{ plan.price }}</span>
+                </div>
+                <div class="row">
+                    <span class="muted">Billed to</span>
+                    <span id="summaryEmail">{{user.email}}</span>
+                </div>
+                <div class="row">
+                    <span class="muted">Next billing date</span>
+                    <span>{{ expiry_date|date:"d M Y" }}</span>
+                </div>
+                <div class="row highlight">
+                    <span>Total</span>
+                    <span id="summaryTotal">₹ {{ plan.price }}</span>
+                </div>
+            </div>
+
+            <button type="button" id="pay-button" class="pill-btn pill-primary">Proceed to Payment</button>
+
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <div>© 2026 Premium Demo · Educational clone project By Vrushank Ahire</div>
+        <div class="footer-links">
+            <a href="#">Home</a>
+            <a href="#">Manage plan</a>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+
+    document.getElementById("pay-button").onclick = function () {
+
+        fetch("{% url 'Premium:create_order' %}", {
+
+            method: "POST",
+
+            headers: {
+
+                "X-CSRFToken": "{{ csrf_token }}"
+
+            }
+
+        })
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                if (!data.success) {
+
+                    alert("Unable to create order.");
+
+                    return;
+
+                }
+
+                var options = {
+
+                    key: data.key,
+
+                    amount: data.amount,
+
+                    currency: data.currency,
+
+                    name: "YourTube",
+
+                    description: data.plan + " Premium",
+
+                    order_id: data.order_id,
+
+                    handler: function (response) {
+
+                        fetch("{% url 'Premium:verify_payment' %}", {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type": "application/json",
+
+                                "X-CSRFToken": "{{ csrf_token }}"
+
+                            },
+
+                            body: JSON.stringify({
+
+                                razorpay_payment_id: response.razorpay_payment_id,
+
+                                razorpay_order_id: response.razorpay_order_id,
+
+                                razorpay_signature: response.razorpay_signature
+
+                            })
+
+                        })
+
+                            .then(res => res.json())
+
+                            .then(result => {
+
+                                if (result.success) {
+
+                                    window.location.href = result.redirect_url;
+
+                                }
+
+                                else {
+
+                                    alert(result.message);
+
+                                }
+
+                            });
+
+                    }
+
+                };
+
+                var rzp = new Razorpay(options);
+
+                rzp.open();
+
+            });
+
+    };
+
+</script>
+
+
+
+
+{% endblock %}

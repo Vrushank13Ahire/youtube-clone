@@ -1,0 +1,270 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    min-height: 150vh;
+    overflow: hidden;
+    background: #0f0f0f;
+    color: white;
+}
+
+/* Background */
+
+.background {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at center,
+            rgba(255, 0, 0, 0.18),
+            transparent 40%),
+        #0f0f0f;
+}
+
+.background::before {
+    content: "▶ YouTube";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+    filter: blur(12px);
+    user-select: none;
+}
+
+/* Layout */
+
+.auth-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-signup-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Two-column layout */
+
+.row {
+    display: flex;
+    gap: 16px;
+}
+
+.row .input-group {
+    flex: 1;
+}
+
+/* File input */
+
+input[type="file"] {
+    cursor: pointer;
+    padding: 12px;
+}
+
+input[type="file"]::file-selector-button {
+    background: #ff0000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #d60000;
+}
+
+/* Card */
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    background: rgba(25, 25, 25, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow:
+        0 0 30px rgba(255, 0, 0, 0.15),
+        0 15px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Logo */
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.play-icon {
+    color: #ff0000;
+    font-size: 28px;
+}
+
+.logo h1 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* Text */
+
+h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 2rem;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaaaaa;
+    margin-bottom: 30px;
+}
+
+/* Inputs */
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #333;
+    background: #181818;
+    color: white;
+    font-size: 15px;
+    transition: 0.3s ease;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #ff0000;
+    box-shadow: 0 0 12px rgba(255, 0, 0, 0.35);
+}
+
+/* Button */
+
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #ff0000;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: #e60000;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 0, 0, 0.4);
+}
+
+/* Divider */
+
+.divider {
+    text-align: center;
+    margin: 24px 0;
+    position: relative;
+}
+
+.divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 42%;
+    height: 1px;
+    background: #333;
+}
+
+.divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 42%;
+    height: 1px;
+    background: #333;
+}
+
+.divider span {
+    color: #888;
+    font-size: 13px;
+}
+
+/* Links */
+
+.switch-link {
+    display: block;
+    text-align: center;
+    color: #3ea6ff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.switch-link:hover {
+    text-decoration: underline;
+}
+
+.message {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.message.error {
+    background: rgba(255, 0, 0, 0.15);
+    color: #ff4d4d;
+    border: 1px solid rgba(255, 0, 0, 0.4);
+}
+
+.message.success {
+    background: rgba(0, 255, 100, 0.15);
+    color: #5cff8d;
+    border: 1px solid rgba(0, 255, 100, 0.4);
+}
+
+/* Responsive */
+
+@media (max-width:600px) {
+
+    .auth-card {
+        padding: 30px 24px;
+    }
+
+    .background::before {
+        font-size: 6rem;
+    }
+
+    .row {
+        flex-direction: column;
+        gap: 0;
+    }
+}

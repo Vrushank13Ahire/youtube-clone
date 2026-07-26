@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}YouTube {% endblock %}
+{% block content %}
+<main>
+    <section class="content">
+        <div class="chips-row">
+            <a class="chip {% if not selected_category %}active{% endif %}" href="{% url 'home' %}">All</a>
+            <a class="chip {% if selected_category == 'music' %}active{% endif %}"
+                href="{% url 'home' %}?category=music">Music</a>
+            <a class="chip {% if selected_category == 'gaming' %}active{% endif %}"
+                href="{% url 'home' %}?category=gaming">Gaming</a>
+            <a class="chip {% if selected_category == 'learning' %}active{% endif %}"
+                href="{% url 'home' %}?category=learning">Learning</a>
+            <a class="chip {% if selected_category == 'travel' %}active{% endif %}"
+                href="{% url 'home' %}?category=travel">Travel</a>
+            <a class="chip {% if selected_category == 'live' %}active{% endif %}"
+                href="{% url 'home' %}?category=live">Live</a>
+            <a class="chip {% if selected_category == 'news' %}active{% endif %}"
+                href="{% url 'home' %}?category=news">News</a>
+            <a class="chip {% if selected_category == 'sports' %}active{% endif %}"
+                href="{% url 'home' %}?category=sports">Sports</a>
+        </div>
+
+        {% if user_has_premium %}
+        <div class="dash"></div>
+        <div class="premium-banner">
+            <h2>🔥 You have Premium!</h2>
+            <p>Enjoy YouTube without ads and with exclusive features.</p>
+        </div>
+        {% else %}
+
+        {% if ads %}
+        <div class="dash"></div>
+        <div class="result ad-result">
+            <div class="thumb-wrap">
+                <video class="player" src=" {{ads.ad_video.url}}" autoplay loop playsinline controlslist="nodisplay"
+                    poster="ch_logo/brand-new-day.jpg" controls></video>
+                <div class="expand-badge">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M7 17L17 7M17 7H8M17 7v9" />
+                    </svg>
+                </div>
+            </div>
+            <div class="result-info">
+                <h3 class="result-title" lang="hi">{{ad.title}}
+                </h3>
+                <p class="ad-meta-line" lang="hi">{{ad.description}}</p>
+                <div class="ad-sponsor-row">
+                    <svg class="sponsor-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                    </svg>
+                    <strong>Sponsored</strong>&nbsp;· OpenAI
+                </div>
+                <div class="ad-buttons">
+                    <button class="ad-btn watch">Watch</button>
+                    <button class="ad-btn signup">Sign up</button>
+                </div>
+            </div>
+        </div>
+        <div class="dash"></div>
+        {% endif %}
+        {% endif %}
+
+        <div class="section-head" style="margin-bottom: 50px;">
+
+        </div>
+
+        <div class="video-grid">
+            {% for video in videos %}
+            <div class="video-card">
+                <a href="{% url 'Videos:watch_video' video.video_id %}" class="thumb">
+                    <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}">
+                </a>
+                <div class="video-meta">
+                    <img class="channel-avatar" src="{{ video.channel.channel_logo.url }}" alt="Img">
+                    <div class="video-text">
+                        <h4>{{ video.title }}</h4>
+                        <p class="channel-name">{{ video.channel}}</p>
+                        <p class="video-stats">{{ video.views }} views &middot; {{ video.uploaded_at|timesince }} ago
+                        </p>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24">
+                        <circle cx="12" cy="5" r="1.6" fill="#606060" />
+                        <circle cx="12" cy="12" r="1.6" fill="#606060" />
+                        <circle cx="12" cy="19" r="1.6" fill="#606060" />
+                    </svg>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="video-grid" style="margin-top: 40px;">
+            {% for stream in live_streams %}
+            <div class="video-card">
+                <a href="{% url 'LiveStreams:watch_stream' stream.stream_id %}" class="thumb">
+                    <img src="{{ stream.thumbnail.url }}" alt="{{ stream.title }}">
+                    <div class="yt-live-badge" id="liveBadge">
+                        <span class="yt-live-dot"></span>LIVE
+                    </div>
+                </a>
+                <div class="video-meta">
+                    <img class="channel-avatar" src="{{ stream.channel.channel_logo.url }}" alt="Img">
+                    <div class="video-text">
+                        <h4>{{ stream.title }}</h4>
+                        <p class="channel-name">{{ stream.channel}}</p>
+                        <p class="video-stats">{{ stream.views }} views &middot; {{ stream.uploaded_at|timesince }} ago
+                        </p>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24">
+                        <circle cx="12" cy="5" r="1.6" fill="#606060" />
+                        <circle cx="12" cy="12" r="1.6" fill="#606060" />
+                        <circle cx="12" cy="19" r="1.6" fill="#606060" />
+                    </svg>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+
+    </section>
+</main>
+{% endblock %}

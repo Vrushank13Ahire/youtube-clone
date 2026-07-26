@@ -1,0 +1,356 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Channel content - YouTube Studio</title>
+    <link rel="stylesheet" href="{% static 'css/channel.css' %}">
+</head>
+
+<body>
+
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="icon-btn menu-btn" aria-label="Menu">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+                </svg>
+            </button>
+            <div class="logo">
+                <img src="{% static 'icons/yt-favicon.png' %}" class="logo">
+                <span class="logo-text">Studio</span>
+            </div>
+        </div>
+
+        <div class="topbar-center">
+            <div class="search-bar">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" />
+                </svg>
+                <input type="text" placeholder="Search across your channel" />
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <button class="icon-btn" aria-label="Help">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-.01-13a2.5 2.5 0 0 0-2.49 2.5h1.5a1 1 0 1 1 1 1c-.83 0-1.5.67-1.5 1.5v.5h1.5v-.5a2.5 2.5 0 0 0 2.49-2.5A2.5 2.5 0 0 0 11.99 7zM11 15h2v2h-2z" />
+                </svg>
+            </button>
+            <button class="icon-btn" aria-label="Notifications">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm7-6.4V11c0-3.4-1.8-6.2-5-6.9V3a2 2 0 1 0-4 0v1.1c-3.2.7-5 3.5-5 6.9v4.6L3 17.2v1.1h18v-1.1z" />
+                </svg>
+            </button>
+            <button class="create-btn" id="uploadBtn">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z" />
+                    <rect x="10" y="8" width="0" height="0" />
+                </svg>
+                <span>Upload</span>
+            </button>
+
+            <div class="profile-menu-container">
+                <div class="avatar-btn">
+                    <img src="{{ user.profile_picture.url }}" class="avatar-img" id="profileBtn">
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-info">
+                        <img src="{{ user.profile_picture.url }}" class="profile-pic">
+                        <div>
+                            <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+                            <p>{{ user.email }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <hr>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Upload Video Modal -->
+    <div id="uploadModal" class="upload-modal">
+
+        <div class="upload-content">
+
+            <div class="upload-header">
+                <h2>Upload Video</h2>
+                <span class="close-upload">&times;</span>
+            </div>
+
+            <form action="{% url 'Videos:upload_video' %}" method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <label>Video</label>
+                <input type="file" name="video" accept="video/*" required>
+
+                <label>Thumbnail</label>
+                <input type="file" name="thumbnail" accept="image/*">
+
+                <label>Title</label>
+                <input type="text" name="title" required>
+
+                <label>Description</label>
+                <textarea name="description"></textarea>
+
+                <button type="submit">Publish</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Create Channel Modal -->
+    <div id="channelModal" class="channel-modal ">
+
+        <div class="channel-modal-content ">
+
+            <div class="channel-header">
+                <h2>Create Channel</h2>
+                <span class="close-channel">&times;</span>
+            </div>
+
+            <form method="POST" action="{% url 'Videos:create_channel' %}" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="channel-body">
+
+                    <div class="logo-upload">
+                        {% if channel.channel_logo %}
+                        <img id="logoPreview" src="{{channel.channel_logo.url}}" alt="Logo">
+                        {% else %}
+                        <img id="logoPreview" src="{% static 'assets/img/default.png' %}" alt="Logo">
+                        {% endif %}
+
+                        <label for="channel_logo" class="logo-btn">
+                            Choose Logo
+                        </label>
+
+                        <input type="file" id="channel_logo" name="channel_logo" accept="image/*" hidden required>
+
+                    </div>
+
+                    <label>Channel Name</label>
+
+                    <input type="text" name="channel_name" maxlength="100" required>
+
+                    <label>Handle</label>
+
+                    <div class="handle-box">
+                        <span>@</span>
+                        <input type="text" name="handle" maxlength="50" required>
+                    </div>
+
+                    <label>Description</label>
+
+                    <textarea name="channel_description" rows="5"></textarea>
+
+                </div>
+
+                <div class="channel-footer">
+
+                    <button type="submit">
+                        Create Channel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="app-body">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="channel-block">
+                <img src="{{channel.channel_logo.url}}" alt="Your channel avatar" class="channel-avatar" />
+                <div class="channel-name">{{channel.channel_name}}</div>
+                <div class="channel-handle">{{channel.handle}}</div>
+            </div>
+
+            <nav class="nav-list">
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z" />
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item ">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm6 4v8l6-4z" />
+                    </svg>
+                    <span>Content</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 21h4v-9H3zm7 0h4V3h-4zm7 0h4v-13h-4z" />
+                    </svg>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                    </svg>
+                    <span>Community</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor"
+                            stroke-width="1.6" />
+                        <line x1="7" y1="15" x2="12" y2="15" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                    <span>Subtitles</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" /><text
+                            x="12" y="16" font-size="11" text-anchor="middle" fill="currentColor">C</text>
+                    </svg>
+                    <span>Content detection</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" /><text
+                            x="12" y="16" font-size="11" text-anchor="middle" fill="currentColor">$</text>
+                    </svg>
+                    <span>Earn</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2l1.6 4.7L18 9l-4.4 2.3L12 16l-1.6-4.7L6 9l4.4-2.3z" />
+                        <path d="M19 13l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
+                    </svg>
+                    <span>Customization</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="10" width="3" height="8" />
+                        <rect x="10.5" y="4" width="3" height="14" />
+                        <rect x="18" y="7" width="3" height="11" />
+                    </svg>
+                    <span>Audio library</span>
+                </a>
+            </nav>
+
+            <div class="nav-list bottom-list">
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                        <path
+                            d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V20a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"
+                            fill="none" stroke="currentColor" stroke-width="1.3" />
+                    </svg>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+                        <line x1="12" y1="8" x2="12" y2="13" stroke="currentColor" stroke-width="1.6" />
+                        <circle cx="12" cy="16" r="1" fill="currentColor" />
+                    </svg>
+                    <span>Send feedback</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+            <h1 class="page-title">Channel content</h1>
+
+            <div class="tabs">
+                <button class="tab active">Videos</button>
+                <button class="tab">Shorts</button>
+                <button class="tab">Live</button>
+                <button class="tab">Playlists</button>
+                <button class="tab">Podcasts</button>
+                <button class="tab">Collaborations</button>
+            </div>
+
+            <div class="filter-row">
+                <svg class="filter-icon" viewBox="0 0 24 24">
+                    <path d="M3 5h18M6 12h12M10 19h4" stroke="currentColor" stroke-width="1.8" fill="none"
+                        stroke-linecap="round" />
+                </svg>
+                <input type="text" class="filter-input" placeholder="Filter" />
+            </div>
+
+            <table class="content-table">
+                <thead>
+                    <tr>
+                        <th class="col-video sorted">
+                            <center>Video</center>
+                        </th>
+                        <th class="col-notices sorted">
+                            <center>Title</center>
+                        </th>
+                        <th class="col-visibility sorted">
+                            <center>Visibility</center>
+                        </th>
+                        <th class="col-date sorted">
+                            <center>Date</center> <span class="sort-arrow">&darr;</span>
+                        </th>
+                        <th class="col-visibility sorted">
+                            <center>Actions</center>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for video in videos %}
+                    <tr>
+                        <td class="td-img">
+                            <center><img src="{{ video.thumbnail_url }}" alt="" width="100" height="100"></center>
+                        </td>
+                        <td class="td-title">{{ video.title }}</td>
+                        <td>{{ video.visibility }}</td>
+                        <td>{{ video.uploaded_at }}</td>
+                        <td class="col-actions">
+                            <center>
+                                <form action="{% url 'Videos:delete_video' video.video_id %}" method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this video?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-delete" title="Delete video">
+                                        <i class="fas fa-trash"></i>
+                                        <p>Delete</p>
+                                    </button>
+                                </form>
+                            </center>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </main>
+    </div>
+    {% if show_channel_popup %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("channelModal").classList.add("show");
+        });
+    </script>
+    {% endif %}
+    <script src="{% static 'js/channel.js' %}"></script>
+</body>
+
+</html>

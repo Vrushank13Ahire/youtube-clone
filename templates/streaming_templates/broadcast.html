@@ -1,0 +1,311 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youtube Streaming-Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/broadcast.css' %}">
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" id="sidebar" data-collapsed="false">
+            <div class="sidebar-top">
+                <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"
+                    aria-expanded="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+                <div class="brand">
+                    <svg class="brand-mark" viewBox="0 0 28 20" width="28" height="20">
+                        <rect width="28" height="20" rx="6" fill="#FF0000" />
+                        <path d="M11.5 6.2l7 3.8-7 3.8V6.2z" fill="#fff" />
+                    </svg>
+                    <span class="brand-name">Studio</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item is-active" data-tooltip="Stream">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <circle cx="12" cy="12" r="3" fill="currentColor" />
+                        <path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.5 5.5a9 9 0 000 13M18.5 5.5a9 9 0 010 13"
+                            stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                    </svg>
+                    <span class="nav-label">Stream</span>
+                </a>
+                <a href="#" class="nav-item" data-tooltip="Webcam">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.6"
+                            fill="none" />
+                        <path d="M16 10.5l5-3v9l-5-3z" stroke="currentColor" stroke-width="1.6" fill="none"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <span class="nav-label">Webcam</span>
+                </a>
+                <a href="#" class="nav-item" data-tooltip="Manage">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"
+                            fill="none" />
+                        <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                    </svg>
+                    <span class="nav-label">Manage</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="#" class="nav-item" data-tooltip="Channel settings">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" fill="none" />
+                        <path
+                            d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L10 21h4l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"
+                            stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round" />
+                    </svg>
+                    <span class="nav-label">Channel settings</span>
+                </a>
+                <a href="#" class="nav-item" data-tooltip="Send feedback">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M4 4h16v12H8l-4 4V4z" stroke="currentColor" stroke-width="1.6" fill="none"
+                            stroke-linejoin="round" />
+                        <path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    <span class="nav-label">Send feedback</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ============ MAIN COLUMN ============ -->
+        <div class="main-col">
+
+            <header class="topbar">
+                <button class="icon-btn mobile-nav-toggle" id="mobileNavToggle" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+
+                <div class="topbar-title">
+                    <h1>Go live</h1>
+                    <span class="stream-id" id="streamIdDisplay">ID · <span data-stream-id></span></span>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="status-pill" id="statusPill" data-status="preparing">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Preparing</span>
+                    </div>
+
+                    <button class="icon-btn" id="panelToggle" aria-label="Toggle side panel"
+                        data-tooltip="Stream details">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"
+                                fill="none" />
+                            <path d="M15 4v16" stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    </button>
+
+                    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" data-tooltip="Appearance">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18">
+                            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6" fill="none" />
+                            <path
+                                d="M12 2.5v2.4M12 19.1v2.4M4.5 12H2.1M21.9 12h-2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"
+                                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M20 14.5A8.5 8.5 0 1110.2 4a6.8 6.8 0 009.8 10.5z" stroke="currentColor"
+                                stroke-width="1.6" fill="none" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <div class="avatar" aria-hidden="true">B</div>
+                </div>
+            </header>
+
+            <main class="stage">
+
+                <!-- ============ VIDEO / CONTROLS ============ -->
+                <section class="video-panel">
+                    <div class="video-frame">
+                        <video id="localVideo" autoplay playsinline muted></video>
+
+                        <div class="video-placeholder" id="videoPlaceholder">
+                            <svg viewBox="0 0 24 24" width="40" height="40">
+                                <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"
+                                    fill="none" />
+                                <path d="M16 10.5l5-3v9l-5-3z" stroke="currentColor" stroke-width="1.4" fill="none"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <p>Camera preview will appear here</p>
+                        </div>
+
+                        <div class="hud">
+                            <div class="hud-stat">
+                                <span class="hud-label">Duration</span>
+                                <span class="hud-value" id="hudDuration">00:00:00</span>
+                            </div>
+                            <div class="hud-stat">
+                                <span class="hud-label">Viewers</span>
+                                <span class="hud-value" id="hudViewers">—</span>
+                            </div>
+                            <div class="hud-stat">
+                                <span class="hud-label">Bitrate</span>
+                                <span class="hud-value" id="hudBitrate">—</span>
+                            </div>
+                        </div>
+
+                        <div class="on-air" id="onAirBadge">
+                            <span class="on-air-dot"></span> ON AIR
+                        </div>
+                    </div>
+
+                    <div class="control-bar">
+                        <button id="cameraBtn" class="ctrl-btn" data-tooltip="Toggle camera">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.6"
+                                    fill="none" />
+                                <path d="M16 10.5l5-3v9l-5-3z" stroke="currentColor" stroke-width="1.6" fill="none"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <span>Camera</span>
+                        </button>
+
+                        <button id="screenBtn" class="ctrl-btn" data-tooltip="Share your screen">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <rect x="3" y="4" width="18" height="12" rx="1.5" stroke="currentColor"
+                                    stroke-width="1.6" fill="none" />
+                                <path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.6"
+                                    stroke-linecap="round" />
+                            </svg>
+                            <span>Share Screen</span>
+                        </button>
+
+                        <button id="deviceSettingsBtn" class="ctrl-btn ghost" data-tooltip="Camera &amp; microphone">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" fill="none" />
+                                <path
+                                    d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L10 21h4l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"
+                                    stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round" />
+                            </svg>
+                            <span>Devices</span>
+                        </button>
+
+                        <div class="ctrl-spacer"></div>
+
+                        <button id="endStreamBtn" class="ctrl-btn danger" data-tooltip="End the broadcast">
+                            <svg viewBox="0 0 24 24" width="18" height="18">
+                                <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+                            </svg>
+                            <span>End Stream</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ============ SIDE PANEL ============ 
+                <aside class="side-panel" id="sidePanel">
+                    <div class="panel-tabs">
+                        <button class="panel-tab is-active" data-tab="details">Stream details</button>
+                        <button class="panel-tab" data-tab="chat">Live chat</button>
+                    </div>
+
+                    <div class="panel-body" data-tab-content="details">
+                        <label class="field">
+                            <span class="field-label">Title</span>
+                            <input type="text" id="streamTitle" placeholder="Give your stream a title" maxlength="100">
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Description</span>
+                            <textarea id="streamDescription" rows="4"
+                                placeholder="Tell viewers what this stream is about"></textarea>
+                        </label>
+
+                        <div class="field">
+                            <span class="field-label">Visibility</span>
+                            <div class="segmented" id="visibilitySegmented">
+                                <button class="segmented-btn is-active" data-value="public">Public</button>
+                                <button class="segmented-btn" data-value="unlisted">Unlisted</button>
+                                <button class="segmented-btn" data-value="private">Private</button>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="meta-row">
+                            <span>Stream ID</span>
+                            <code data-stream-id-copy>—</code>
+                        </div>
+                        <div class="meta-row">
+                            <span>Resolution</span>
+                            <span id="metaResolution">—</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-body" data-tab-content="chat" hidden>
+                        <div class="chat-empty">
+                            <svg viewBox="0 0 24 24" width="28" height="28">
+                                <path d="M4 4h16v12H8l-4 4V4z" stroke="currentColor" stroke-width="1.4" fill="none"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <p>Chat will appear here once you're live.</p>
+                        </div>
+                    </div>
+                </aside>
+-->
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ DEVICE SETTINGS MODAL ============ -->
+    <div class="modal-overlay" id="deviceModalOverlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle">
+            <div class="modal-header">
+                <h2 id="deviceModalTitle">Camera &amp; microphone</h2>
+                <button class="icon-btn" id="deviceModalClose" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <label class="field">
+                    <span class="field-label">Camera</span>
+                    <select id="cameraSelect">
+                        <option>Loading devices…</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="field-label">Microphone</span>
+                    <select id="micSelect">
+                        <option>Loading devices…</option>
+                    </select>
+                </label>
+                <p class="modal-hint">Device selection is stored for this browser only and can be wired up to your
+                    capture logic in <code>broadcast.js</code>.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="ctrl-btn ghost" id="deviceModalCancel">Cancel</button>
+                <button class="ctrl-btn primary" id="deviceModalSave">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STREAM_ID = "{{ stream.stream_id }}";
+    </script>
+    <script src="{% static 'js/websocket.js' %}"></script>
+    <script src="{% static 'js/broadcast.js' %}"></script>
+    <script src="{% static 'js/broadcast-ui.js' %}"></script>
+</body>
+
+</html>

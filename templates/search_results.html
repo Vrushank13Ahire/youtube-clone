@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}YouTube-Search{% endblock %}
+{% block content %}
+<main class="content">
+    <div class="filter-bar">
+        <div class="chip-row" id="chipRow">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="shorts">Shorts</button>
+            <button class="chip" data-filter="unwatched">Unwatched</button>
+            <button class="chip" data-filter="watched">Watched</button>
+            <button class="chip" data-filter="videos">Videos</button>
+            <button class="chip" data-filter="recent">Recently uploaded</button>
+            <button class="chip" data-filter="live">Live</button>
+        </div>
+        <button class="filters-btn">
+            Filters
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+                <circle cx="7" cy="18" r="2" fill="currentColor" stroke="none" />
+            </svg>
+        </button>
+    </div>
+
+    <div id="resultsList">
+        <!-- Sponsored result -->
+        {% if not user_has_premium %}
+
+        {% if ads %}
+        {% for ad in ads %}
+        <div class="result ad-result">
+            <div class="thumb-wrap">
+                <video class="player" src=" {{ad.ad_video.url}}" autoplay loop playsinline controlslist="nodisplay"
+                    poster="ch_logo/brand-new-day.jpg" controls></video>
+                <div class="expand-badge">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M7 17L17 7M17 7H8M17 7v9" />
+                    </svg>
+                </div>
+            </div>
+            <div class="result-info">
+                <h3 class="result-title" lang="hi">{{ad.title}}
+                </h3>
+                <p class="ad-meta-line" lang="hi">{{ad.description}}</p>
+                <div class="ad-sponsor-row">
+                    <svg class="sponsor-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                    </svg>
+                    <strong>Sponsored</strong>&nbsp;· OpenAI
+                </div>
+                <div class="ad-buttons">
+                    <button class="ad-btn watch">Watch</button>
+                    <button class="ad-btn signup">Sign up</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% endif %}
+
+        <!-- Video results -->
+        {% if videos %}
+
+        {% for video in videos %}
+        <div class="result" data-type="videos">
+            <a href="#" class="thumb-wrap">
+                <img src="{{ video.thumbnail_url }}" alt="thumbnail">
+                <span class="duration-badge">{{video.duration}}</span>
+            </a>
+            <div class="result-info">
+                <h3 class="result-title">{{video.title}}
+                </h3>
+                <p class="result-meta">{{video.views}} views &nbsp;·&nbsp; {{ video.uploaded_at|timesince }} ago
+                </p>
+                <div class="channel-row">
+                    <img src="{{ video.channel.channel_logo.url }}" alt="">
+                    <span>{{ video.channel.channel_name }}</span>
+                </div>
+                <p class="result-desc">{{video.description}}</p>
+                <span class="badge-new">New</span>
+                <button class="more-btn" aria-label="More actions">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <circle cx="12" cy="5" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="12" cy="19" r="2" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <h3>No videos found.</h3>
+
+        {% endif %}
+
+    </div>
+</main>
+{% endblock %}

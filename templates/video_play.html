@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+{{ video.title }} - YouTube
+{% endblock %}
+
+{% block sidebar %}
+{% endblock %}
+
+{% block content %}
+
+<div class="yt-app" style="margin-top: 60px;">
+
+    <!-- ============ WATCH PAGE ============ -->
+    <div class="yt-watch-page">
+
+        <!-- ---------- Main column ---------- -->
+        <main class="yt-watch-main">
+
+            <div class="yt-player-wrap">
+                <video id="remoteVideo" autoplay playsinline controls class="yt-video">
+                    <source src="{{ video.video_url }}" type="video/mp4">
+                </video>
+            </div>
+
+            <h1 class="yt-title">{{video.title}}</h1>
+
+            <div class="yt-info-row">
+                <div class="yt-channel">
+                    <!-- TODO: point href at the channel's page url name -->
+                    <a href="#" class="yt-avatar">
+                        {% if video.channel.channel_logo.url %}
+                        <img src="{{ video.channel.channel_logo.url }}" alt="{{ video.channel.channel_name }}">
+                        {% else %}
+                        {{ video.channel.channel_name|default:"S"|first|upper }}
+                        {% endif %}
+                    </a>
+                    <div class="yt-channel-text">
+                        <div class="yt-channel-name">
+                            {{ video.channel.channel_name|default:"Channel name" }}
+                            <svg viewBox="0 0 24 24" class="yt-verified">
+                                <path
+                                    d="M12 2l2.4 1.2 2.6-.6 1.4 2.3 2.3 1.4-.6 2.6L21.3 11l-1.2 2.4.6 2.6-2.3 1.4-1.4 2.3-2.6-.6L12 20l-2.4-1.2-2.6.6-1.4-2.3-2.3-1.4.6-2.6L2.7 11l1.2-2.4-.6-2.6 2.3-1.4 1.4-2.3 2.6.6L12 2z" />
+                                <path d="M10.6 14.2L8 11.6l1.1-1.1 1.5 1.5 3.8-3.8 1.1 1.1z" fill="#fff" />
+                            </svg>
+                        </div>
+                        <div class="yt-subscribers">{{ video.channel.subscriber|default:"0" }} subscribers</div>
+                    </div>
+
+                    <!-- TODO: wire to your "join / membership" endpoint -->
+                    <button class="yt-join-btn" type="button">Join</button>
+                    <!-- TODO: wire to your subscribe/unsubscribe endpoint -->
+                    <form action="{% url 'Videos:toggle_subscription' video.channel.channel_id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="video_id" value="{{ video.video_id }}">
+                        {% if is_subscribed %}
+                        <button class="yt-subscribe" id="subscribeBtn" type="submit">Subscribed</button>
+                        {% else %}
+                        <button class="yt-subscribe" id="subscribeBtn" type="submit">Subscribe</button>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <div class="yt-actions">
+                    <div class="yt-like-dislike">
+                        <!-- TODO: wire to your like endpoint -->
+                        <form action="{% url 'Videos:toggle_like' video.video_id %}" method="POST">
+                            {% csrf_token %}
+                            <button class="yt-action-btn yt-like-btn" id="likeBtn" type="submit">
+                                <svg viewBox="0 0 24 24" class="yt-icon">
+                                    <path
+                                        d="M1 21h4V9H1v12zM23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z" />
+                                </svg>
+                                <span id="likeCount">{{ video.likes|default:"0" }}</span>
+                            </button>
+                        </form>
+                        <span class="yt-action-divider"></span>
+                        <!-- TODO: wire to your dislike endpoint -->
+                        <button class="yt-action-btn yt-dislike-btn" id="dislikeBtn" type="button">
+                            <svg viewBox="0 0 24 24" class="yt-icon yt-icon-flip">
+                                <path
+                                    d="M1 21h4V9H1v12zM23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <button class="yt-action-btn" id="shareBtn" type="button">
+                        <svg viewBox="0 0 24 24" class="yt-icon">
+                            <path
+                                d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+                        </svg>
+                        Share
+                    </button>
+
+                    <!-- TODO: wire to your save-to-playlist endpoint -->
+                    <button class="yt-action-btn" id="saveBtn" type="button">
+                        <svg viewBox="0 0 24 24" class="yt-icon">
+                            <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z" />
+                        </svg>
+                        Save
+                    </button>
+
+                    <button class="yt-icon-btn yt-more-btn" type="button" aria-label="More">
+                        <svg viewBox="0 0 24 24" class="yt-icon">
+                            <circle cx="5" cy="12" r="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <circle cx="19" cy="12" r="2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="yt-description-box" id="description">
+                <div class="yt-watching-row">
+                    <span id="viewerCount">{{ video.views|default:"0" }} Views</span>
+                    <span class="yt-dot-sep">•</span>
+                    <span>Video uploaded {{video.uploaded_at|timesince}} ago</span>
+                </div>
+                <p>{{ video.description|default:"No description has been added to this stream." }}</p>
+            </div>
+
+            <div class="comments-box">
+                <h2>Comments</h2>
+                <div class="user-comment" style="display: flex; ">
+                    <a href="#" class="yt-avatar">
+                        {% if user.profile_picture.url %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.profile_picture.url }}">
+                        {% else %}
+                        {{ stream.channel.channel_name|default:"S"|first|upper }}
+                        {% endif %}
+                    </a>
+                    <form action="{% url 'Videos:watch_video' video.video_id %}" method="POST">
+                        {% csrf_token %}
+                        <div class="dash">
+                            <textarea cols="90" name="comment" placeholder="Comment Here"
+                                style="border: none; height: 40px; font-family: 'Roboto', Arial, sans-serif; font-size: 17px; margin-left: 25px;"></textarea>
+                        </div>
+
+                        <button type="submit" class="comment-btn subscribe-btn"
+                            style="margin-top: 5px; margin-left: 900px;">
+                            Comment
+                        </button>
+                    </form>
+                </div>
+                <div class=" audience-comments yt-description-box" id="description">
+                    <div class="yt-watching-row">
+                        {% for comment in comments %}
+                        <div class="comment" style="display: flex; margin-bottom: 25px; padding: 10px;">
+                            <a href="#" class="yt-avatar">
+                                {% if user.profile_picture.url %}
+                                <img src="{{ user.profile_picture.url }}" alt="{{ user.profile_picture.url }}">
+                                {% else %}
+                                {{ stream.channel.channel_name|default:"S"|first|upper }}
+                                {% endif %}
+                            </a>
+                            <span id="viewerCount" style="display: block;">@ {{ comment.user.first_name }}
+                                {{comment.user.last_name }}</span>
+                            <span style="display: block;">{{ comment.comment }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ---------- Sidebar ---------- -->
+        <aside class="yt-sidebar">
+
+            <div class="yt-chip-row">
+                <button class="yt-chip yt-chip--active" type="button">All</button>
+                <button class="yt-chip" type="button">For you</button>
+                <button class="yt-chip" type="button">Live</button>
+                <button class="yt-chip" type="button">Recently uploaded</button>
+            </div>
+
+            <div class="yt-recommend-list">
+                {% for video in videos %}
+                <!-- TODO: point href at your watch-page url name, passing rec.id -->
+                <a href="{% url 'Videos:watch_video' video.video_id %}" class="yt-recommend-card">
+                    <div class="yt-recommend-thumb">
+                        {% if video.thumbnail_url %}
+                        <img src="{{ video.thumbnail_url }}" alt="">
+                        {% endif %}
+                        {% if rec.is_live %}
+                        <span class="yt-recommend-live">LIVE</span>
+                        {% else %}
+                        <span class="yt-recommend-duration">{{ video.duration }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="yt-recommend-meta">
+                        <div class="yt-recommend-title">{{ video.title }}</div>
+                        <div class="yt-recommend-channel">{{ video.channel.channel_name }}</div>
+                        <div class="yt-recommend-stats">
+                            {% if video.is_live %}{{ video.viewer_count }} watching{% else %}{{ video.views }} views
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <!-- Fallback example cards — remove once recommended_streams is populated -->
+                <a href="#" class="yt-recommend-card">
+                    <div class="yt-recommend-thumb yt-recommend-thumb--empty">
+                        <span class="yt-recommend-live">LIVE</span>
+                    </div>
+                    <div class="yt-recommend-meta">
+                        <div class="yt-recommend-title">Sample live stream title goes here</div>
+                        <div class="yt-recommend-channel">Sample Channel</div>
+                        <div class="yt-recommend-stats">1.2K watching</div>
+                    </div>
+                </a>
+                <a href="#" class="yt-recommend-card">
+                    <div class="yt-recommend-thumb yt-recommend-thumb--empty">
+                        <span class="yt-recommend-duration">12:04</span>
+                    </div>
+                    <div class="yt-recommend-meta">
+                        <div class="yt-recommend-title">Another sample video title</div>
+                        <div class="yt-recommend-channel">Sample Channel</div>
+                        <div class="yt-recommend-stats">4.3K views</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+{% endblock %}

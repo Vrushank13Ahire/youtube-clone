@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Clone - Sign In</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+</head>
+
+<body>
+
+    <div class="background"></div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo">
+                <span class="play-icon">▶</span>
+                <h1>YouTube</h1>
+            </div>
+
+            <h2>Sign in</h2>
+            <p class="subtitle">Access your YouTube account</p>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form action="{% url 'sign_in' %}" method="post">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="email" name="email" placeholder="Email Address" required />
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="password" placeholder="Password" required />
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <a href="{% url 'sign_up_route' %}" class="switch-link">
+                Create a new account
+            </a>
+        </div>
+    </div>
+
+</body>
+
+</html>
